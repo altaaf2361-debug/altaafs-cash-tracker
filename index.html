@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Altaaf's Cash Tracker</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --border: #222;
+    --green: #00ff87;
+    --orange: #ff6b2b;
+    --yellow: #ffd60a;
+    --red: #ff3b5c;
+    --blue: #3b9eff;
+    --purple: #b57bff;
+    --text: #f0f0f0;
+    --muted: #555;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    padding: 20px 16px 60px;
+  }
+
+  header { margin-bottom: 28px; }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.8rem;
+    letter-spacing: 2px;
+    color: var(--green);
+    line-height: 1;
+  }
+
+  .subtitle {
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .summary-grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 14px;
+  }
+
+  .stat-card.green { border-left: 4px solid var(--green); }
+  .stat-card.orange { border-left: 4px solid var(--orange); }
+  .stat-card.red { border-left: 4px solid var(--red); }
+  .stat-card.blue { border-left: 4px solid var(--blue); }
+  .stat-card.yellow { border-left: 4px solid var(--yellow); }
+
+  .stat-label {
+    font-size: 0.55rem;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .stat-amount {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 1px;
+  }
+
+  .green .stat-amount { color: var(--green); }
+  .orange .stat-amount { color: var(--orange); }
+  .red .stat-amount { color: var(--red); }
+  .blue .stat-amount { color: var(--blue); }
+  .yellow .stat-amount { color: var(--yellow); }
+
+  .section-title {
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  input, select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+
+  input:focus, select:focus { border-color: var(--green); }
+  input[type="number"] { width: 110px; }
+  input[type="text"] { flex: 1; }
+  select { width: 100%; margin-bottom: 8px; color: var(--text); }
+  select option { background: #1a1a1a; }
+
+  button {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 2px;
+    border: none;
+    border-radius: 4px;
+    padding: 10px 18px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    width: 100%;
+    margin-bottom: 24px;
+  }
+
+  button:active { opacity: 0.7; }
+  .btn-green { background: var(--green); color: #000; }
+  .btn-orange { background: var(--orange); color: #fff; }
+  .btn-red { background: var(--red); color: #fff; }
+  .btn-blue { background: var(--blue); color: #000; }
+  .btn-download { background: var(--purple); color: #fff; margin-bottom: 32px; }
+
+  .btn-small {
+    font-size: 0.7rem;
+    padding: 4px 8px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 3px;
+    width: auto;
+    margin-bottom: 0;
+    letter-spacing: 1px;
+  }
+
+  .btn-collect {
+    background: var(--yellow);
+    color: #000;
+    font-size: 0.7rem;
+    padding: 4px 8px;
+    letter-spacing: 1px;
+    width: auto;
+    margin-bottom: 0;
+  }
+
+  .entries { margin-bottom: 24px; }
+
+  .entry {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    gap: 8px;
+  }
+
+  .entry-left { flex: 1; min-width: 0; }
+  .entry-name { font-size: 0.82rem; color: var(--text); margin-bottom: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .entry-date { font-size: 0.6rem; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  .entry-amount {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    white-space: nowrap;
+  }
+
+  .entry-actions { display: flex; gap: 5px; align-items: center; flex-shrink: 0; }
+
+  .tag {
+    font-size: 0.55rem;
+    letter-spacing: 1px;
+    padding: 2px 5px;
+    border-radius: 2px;
+    text-transform: uppercase;
+  }
+
+  .tag-in { background: #00ff8720; color: var(--green); }
+  .tag-owed { background: #ff6b2b20; color: var(--orange); }
+  .tag-collected { background: #ffd60a20; color: var(--yellow); }
+  .tag-expense { background: #ff3b5c20; color: var(--red); }
+  .tag-stock { background: #3b9eff20; color: var(--blue); }
+
+  .empty {
+    color: var(--muted);
+    font-size: 0.75rem;
+    padding: 16px 0;
+    text-align: center;
+    letter-spacing: 2px;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 24px 0;
+  }
+
+  .stock-calc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 14px;
+    margin-bottom: 8px;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .stock-calc span { color: var(--blue); font-family: 'Bebas Neue', sans-serif; font-size: 1rem; }
+
+  .tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .tab {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    padding: 6px 14px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    width: auto;
+    margin-bottom: 0;
+    transition: all 0.2s;
+  }
+
+  .tab.active { background: var(--surface); color: var(--text); border-color: var(--green); }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>CASH TRACKER</h1>
+  <div class="subtitle">Altaaf · Packaging Sales</div>
+</header>
+
+<div class="summary-grid">
+  <div class="stat-card green">
+    <div class="stat-label">Cash In Hand</div>
+    <div class="stat-amount" id="balanceDisplay">R 0</div>
+  </div>
+  <div class="stat-card orange">
+    <div class="stat-label">Owed To You</div>
+    <div class="stat-amount" id="owedDisplay">R 0</div>
+  </div>
+</div>
+<div class="summary-grid-3">
+  <div class="stat-card yellow">
+    <div class="stat-label">Total In</div>
+    <div class="stat-amount" id="totalDisplay">R 0</div>
+  </div>
+  <div class="stat-card red">
+    <div class="stat-label">Expenses</div>
+    <div class="stat-amount" id="expenseDisplay">R 0</div>
+  </div>
+  <div class="stat-card blue">
+    <div class="stat-label">Stock Spent</div>
+    <div class="stat-amount" id="stockDisplay">R 0</div>
+  </div>
+</div>
+
+<button class="btn-download" onclick="downloadPage()">⬇ DOWNLOAD THIS PAGE</button>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('cash', this)">CASH IN</button>
+  <button class="tab" onclick="switchTab('owed', this)">OWED</button>
+  <button class="tab" onclick="switchTab('expense', this)">EXPENSES</button>
+  <button class="tab" onclick="switchTab('stock', this)">STOCK</button>
+  <button class="tab" onclick="switchTab('history', this)">HISTORY</button>
+</div>
+
+<div class="tab-content active" id="tab-cash">
+  <div class="section-title">Log Cash Received</div>
+  <div class="input-row">
+    <input type="text" id="inName" placeholder="Client name" />
+    <input type="number" id="inAmount" placeholder="R" min="0" />
+  </div>
+  <button class="btn-green" onclick="addCashIn()">+ ADD CASH IN</button>
+</div>
+
+<div class="tab-content" id="tab-owed">
+  <div class="section-title">Log Money Owed To You</div>
+  <div class="input-row">
+    <input type="text" id="owedName" placeholder="Who owes you?" />
+    <input type="number" id="owedAmount" placeholder="R" min="0" />
+  </div>
+  <button class="btn-orange" onclick="addOwed()">+ ADD OWED</button>
+</div>
+
+<div class="tab-content" id="tab-expense">
+  <div class="section-title">Log General Expense</div>
+  <select id="expenseCategory">
+    <option value="">Select category</option>
+    <option>Petrol</option>
+    <option>Food</option>
+    <option>Apple Music</option>
+    <option>Phone Data</option>
+    <option>Printing / Stationery</option>
+    <option>Other</option>
+  </select>
+  <div class="input-row">
+    <input type="text" id="expenseName" placeholder="Description" />
+    <input type="number" id="expenseAmount" placeholder="R" min="0" />
+  </div>
+  <button class="btn-red" onclick="addExpense()">+ ADD EXPENSE</button>
+</div>
+
+<div class="tab-content" id="tab-stock">
+  <div class="section-title">Log Stock Purchase</div>
+  <select id="stockSize" onchange="updateStockCalc()">
+    <option value="">Select size</option>
+    <option value="large">Large</option>
+    <option value="medium">Medium</option>
+    <option value="small">Small</option>
+  </select>
+  <select id="stockColor" onchange="updateStockCalc()">
+    <option value="">Select colour</option>
+    <option value="white">White</option>
+    <option value="brown">Brown</option>
+  </select>
+  <div class="input-row">
+    <input type="number" id="stockQty" placeholder="Quantity" min="1" oninput="updateStockCalc()" style="flex:1;width:100%" />
+  </div>
+  <div class="stock-calc" id="stockCalc">Select size, colour and quantity to see total cost</div>
+  <button class="btn-blue" onclick="addStock()">+ LOG STOCK PURCHASE</button>
+</div>
+
+<div class="tab-content" id="tab-history">
+  <div class="section-title">All Entries</div>
+  <div class="entries" id="entriesList">
+    <div class="empty">NO ENTRIES YET</div>
+  </div>
+</div>
+
+<script>
+  const PRICES = {
+    large:  { white: 3.80, brown: 3.40 },
+    medium: { white: 3.00, brown: 2.75 },
+    small:  { white: 2.50, brown: 1.80 }
+  };
+
+  let entries = JSON.parse(localStorage.getItem('altaaf_v2') || '[]');
+
+  function save() { localStorage.setItem('altaaf_v2', JSON.stringify(entries)); }
+
+  function formatR(n) {
+    return 'R ' + Math.abs(Number(n)).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  function today() {
+    return new Date().toLocaleDateString('en-ZA', { day: '2-digit', month: 'short' });
+  }
+
+  function switchTab(name, el) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    el.classList.add('active');
+    if (name === 'history') render();
+  }
+
+  function updateTotals() {
+    const cashIn = entries.filter(e => e.type === 'in' || e.type === 'collected').reduce((s, e) => s + e.amount, 0);
+    const owed = entries.filter(e => e.type === 'owed').reduce((s, e) => s + e.amount, 0);
+    const expenses = entries.filter(e => e.type === 'expense').reduce((s, e) => s + e.amount, 0);
+    const stock = entries.filter(e => e.type === 'stock').reduce((s, e) => s + e.amount, 0);
+    document.getElementById('balanceDisplay').textContent = formatR(cashIn - expenses - stock);
+    document.getElementById('owedDisplay').textContent = formatR(owed);
+    document.getElementById('totalDisplay').textContent = formatR(cashIn);
+    document.getElementById('expenseDisplay').textContent = formatR(expenses);
+    document.getElementById('stockDisplay').textContent = formatR(stock);
+  }
+
+  function updateStockCalc() {
+    const size = document.getElementById('stockSize').value;
+    const color = document.getElementById('stockColor').value;
+    const qty = parseInt(document.getElementById('stockQty').value) || 0;
+    const calc = document.getElementById('stockCalc');
+    if (size && color && qty > 0) {
+      const unitPrice = PRICES[size][color];
+      const total = unitPrice * qty;
+      calc.innerHTML = qty + ' x ' + size + ' ' + color + ' @ R' + unitPrice.toFixed(2) + ' = <span>' + formatR(total) + '</span>';
+    } else {
+      calc.textContent = 'Select size, colour and quantity to see total cost';
+    }
+  }
+
+  function render() {
+    updateTotals();
+    const list = document.getElementById('entriesList');
+    if (!list) return;
+    if (entries.length === 0) { list.innerHTML = '<div class="empty">NO ENTRIES YET</div>'; return; }
+
+    list.innerHTML = [...entries].reverse().map((e, ri) => {
+      const i = entries.length - 1 - ri;
+      let color, tag, extra = '';
+
+      if (e.type === 'in') { color = 'var(--green)'; tag = '<span class="tag tag-in">RECEIVED</span>'; }
+      else if (e.type === 'owed') { color = 'var(--orange)'; tag = '<span class="tag tag-owed">OWED</span>'; extra = '<button class="btn-small btn-collect" onclick="collectOwed(' + i + ')">COLLECTED</button>'; }
+      else if (e.type === 'collected') { color = 'var(--yellow)'; tag = '<span class="tag tag-collected">COLLECTED</span>'; }
+      else if (e.type === 'expense') { color = 'var(--red)'; tag = '<span class="tag tag-expense">' + (e.category || 'EXPENSE') + '</span>'; }
+      else if (e.type === 'stock') { color = 'var(--blue)'; tag = '<span class="tag tag-stock">STOCK</span>'; }
+
+      const prefix = (e.type === 'expense' || e.type === 'stock') ? '-' : '';
+
+      return '<div class="entry"><div class="entry-left"><div class="entry-name">' + e.name + '</div><div class="entry-date">' + e.date + ' ' + tag + '</div></div><div class="entry-actions">' + extra + '<div class="entry-amount" style="color:' + color + '">' + prefix + formatR(e.amount) + '</div><button class="btn-small" onclick="deleteEntry(' + i + ')">✕</button></div></div>';
+    }).join('');
+  }
+
+  function addCashIn() {
+    const name = document.getElementById('inName').value.trim();
+    const amount = parseFloat(document.getElementById('inAmount').value);
+    if (!name || !amount || amount <= 0) { alert('Fill in both fields'); return; }
+    entries.push({ type: 'in', name, amount, date: today() });
+    document.getElementById('inName').value = '';
+    document.getElementById('inAmount').value = '';
+    save(); updateTotals(); alert('Cash added ✓');
+  }
+
+  function addOwed() {
+    const name = document.getElementById('owedName').value.trim();
+    const amount = parseFloat(document.getElementById('owedAmount').value);
+    if (!name || !amount || amount <= 0) { alert('Fill in both fields'); return; }
+    entries.push({ type: 'owed', name, amount, date: today() });
+    document.getElementById('owedName').value = '';
+    document.getElementById('owedAmount').value = '';
+    save(); updateTotals(); alert('Owed entry added ✓');
+  }
+
+  function addExpense() {
+    const category = document.getElementById('expenseCategory').value;
+    const name = document.getElementById('expenseName').value.trim();
+    const amount = parseFloat(document.getElementById('expenseAmount').value);
+    if (!name || !amount || amount <= 0) { alert('Fill in description and amount'); return; }
+    entries.push({ type: 'expense', name, category: category || 'Other', amount, date: today() });
+    document.getElementById('expenseName').value = '';
+    document.getElementById('expenseAmount').value = '';
+    document.getElementById('expenseCategory').value = '';
+    save(); updateTotals(); alert('Expense logged ✓');
+  }
+
+  function addStock() {
+    const size = document.getElementById('stockSize').value;
+    const color = document.getElementById('stockColor').value;
+    const qty = parseInt(document.getElementById('stockQty').value);
+    if (!size || !color || !qty || qty <= 0) { alert('Select size, colour and quantity'); return; }
+    const unitPrice = PRICES[size][color];
+    const total = parseFloat((unitPrice * qty).toFixed(2));
+    const name = qty + 'x ' + size + ' ' + color + ' boxes @ R' + unitPrice.toFixed(2);
+    entries.push({ type: 'stock', name, amount: total, date: today() });
+    document.getElementById('stockSize').value = '';
+    document.getElementById('stockColor').value = '';
+    document.getElementById('stockQty').value = '';
+    document.getElementById('stockCalc').textContent = 'Select size, colour and quantity to see total cost';
+    save(); updateTotals(); alert('Stock logged ✓');
+  }
+
+  function collectOwed(i) {
+    entries[i].type = 'collected';
+    entries[i].date = today();
+    save(); render();
+  }
+
+  function deleteEntry(i) {
+    if (confirm('Delete this entry?')) {
+      entries.splice(i, 1);
+      save(); render();
+    }
+  }
+
+  function downloadPage() {
+    const data = JSON.stringify(entries);
+    const html = document.documentElement.outerHTML.replace(
+      "let entries = JSON.parse(localStorage.getItem('altaaf_v2') || '[]');",
+      'let entries = ' + data + ';'
+    );
+    const blob = new Blob([html], { type: 'text/html' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'altaaf-cash-tracker.html';
+    a.click();
+  }
+
+  updateTotals();
+</script>
+</body>
+</html>
